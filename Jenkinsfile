@@ -2,30 +2,23 @@ pipeline {
     agent any
 
     tools {
-        nodejs 'NodeJS'  // Name must match your NodeJS installation in Global Tool Configuration
+        maven 'Maven'
     }
 
     parameters {
         string(name: 'BRANCH_NAME', defaultValue: 'main', description: 'Branch to build')
         string(name: 'BUILD_ENV', defaultValue: 'dev', description: 'Build environment')
-        string(name: 'STUDENT_NAME', defaultValue: 'your name', description: 'Provide your name')
     }
 
     environment {
-        APP_VERSION = "1.0.0"
+        NEW_VERSION = "1.3.0"
     }
 
     stages {
-        stage('Install Dependencies') {
-            steps {
-                echo "Installing Node.js dependencies..."
-                bat "npm install"
-            }
-        }
-
         stage('Build') {
             steps {
-                echo "Building Calculator App v${APP_VERSION} on branch ${params.BRANCH_NAME}"
+                echo "Building version ${NEW_VERSION} on branch ${params.BRANCH_NAME}"
+                // bat "mvn clean package -Dversion=${NEW_VERSION}"
             }
         }
 
@@ -34,14 +27,13 @@ pipeline {
                 expression { return params.BUILD_ENV == 'dev' }
             }
             steps {
-                echo 'Running unit tests with Jest...'
-                bat "npm test"
+                echo 'Running unit tests...'
             }
         }
 
         stage('Deploy') {
             steps {
-                echo 'Simulating deployment of Node.js Calculator App...'
+                echo 'Deploying application...'
             }
         }
     }
@@ -49,10 +41,10 @@ pipeline {
     post {
         always {
             echo 'Cleaning up workspace...'
-            // deleteDir()  // Uncomment to clean workspace after build
+            // deleteDir()
         }
         success {
-            echo 'Pipeline executed successfully.'
+            echo 'Pipeline succeeded.'
         }
         failure {
             echo 'Pipeline failed.'
